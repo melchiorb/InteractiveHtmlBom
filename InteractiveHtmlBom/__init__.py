@@ -6,6 +6,9 @@ import time
 from .compat import get_wx
 
 
+plugin = None
+
+
 def check_for_bom_button():
     wx = get_wx()
     # From Miles McCoo's blog
