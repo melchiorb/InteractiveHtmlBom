@@ -44,8 +44,9 @@ lack of automated validation for generated data and browser behavior.
 
 ### KiCad Plugin Path
 
-KiCad loads the repository-level `__init__.py`, which imports
-`InteractiveHtmlBom.plugin`. `InteractiveHtmlBom/__init__.py` then:
+KiCad loads the repository-level `__init__.py`, which imports the inner
+`InteractiveHtmlBom` package and re-exports its optional `plugin` object.
+`InteractiveHtmlBom/__init__.py` then:
 
 1. Skips plugin registration when `INTERACTIVE_HTML_BOM_CLI_MODE` is set or the
    current executable starts with `generate_interactive_bom`.
@@ -334,6 +335,82 @@ Data embedding:
 
 The generated file has no runtime server or internet dependency.
 
+### Printable Assembly Output
+
+The generator can also produce a companion printable assembly sheet HTML file.
+This is controlled by `Config.generate_print` and exposed on the CLI as
+`--generate-print`. The default print file name format is `ibom_print`, so the
+default output is `ibom_print.html` in the same destination directory as the
+interactive BOM.
+
+The KiCad dialog intentionally exposes only a checkbox for this output. Dialog
+generation defaults to grouped BOM rows and component-side rendering; side,
+orientation, and color choices are adjusted in the generated HTML instead.
+
+Related CLI options:
+
+```powershell
+generate_interactive_bom board.kicad_pcb --generate-print --no-browser
+generate_interactive_bom board.kicad_pcb --generate-print --print-mode ungrouped
+generate_interactive_bom board.kicad_pcb --generate-print --print-sides F
+generate_interactive_bom board.kicad_pcb --generate-print --print-name-format "%f_assembly"
+```
+
+Related config fields:
+
+- `generate_print`: enables the companion print file; defaults to enabled in
+  the KiCad dialog path.
+- `print_bom_mode`: `grouped` for one page per BOM row, or `ungrouped` for one
+  page per physical component.
+- `print_layer_view`: `auto`, `F`, `B`, or `FB`; defaults to `auto`, which
+  renders each page on the side that contains the selected component(s).
+- `print_name_format`: output file name format using the same substitutions as
+  the main BOM file.
+
+The print page uses:
+
+- `core/print_output.py`: companion HTML file generation.
+- `core/print_config.py`: print-only config, CLI, dialog, and HTML config hooks.
+- `dialog/print_settings.py`: print controls injected into the settings dialog.
+- `web/print.html`: static document shell.
+- `web/print.css`: screen and print layout.
+- `web/print-sort.js`: printable BOM ordering by reference type and value.
+- `web/print.js`: page construction and per-page canvas rendering.
+- `web/render.js`: existing board drawing and highlight functions.
+
+The print renderer reuses the existing `pcbdata` and `pcbdata.bom` structures.
+For each printable row it shows a compact header with references, quantity,
+value, and the footprint value as an unlabeled subtitle, plus one or two
+full-board canvas views with the row's component indices highlighted. The
+per-page number includes the project title so printed pages remain identifiable
+when the document-level title is hidden. This keeps parser and BOM grouping
+behavior aligned with the interactive output.
+
+For low-ink printing, the print renderer does not use the normal full-board
+background pass. It draws the board outline and non-selected footprint pads as
+thin pin outlines without text, tracks, zones, or footprint bounding boxes, then
+renders the selected row's components fully on the highlight layer, including
+their footprint drawings, text, and filled pads. Selected pads are forced on for
+print output even when the normal interactive viewer defaults hide pads.
+Selection emphasis uses high-contrast dashed callouts instead of translucent
+filled highlight boxes.
+
+The generated print file also includes a small screen-only controls bar. These
+controls are hidden by `@media print` and let the user choose:
+
+- Front, back, or both board sides.
+- Component-side rendering, which chooses front/back/both per printable row.
+- Automatic, portrait, or landscape page orientation. Automatic mode uses
+  portrait for single-side output and landscape when any page needs both sides.
+- Black-and-white or color rendering. Black-and-white is the default; selected
+  parts are additionally outlined with high-contrast dashed callouts so the
+  sheets remain usable on monochrome printers.
+
+The print CSS constrains each BOM entry to one physical page and lets the board
+canvas fill the remaining page space after the title and component data table.
+This avoids the screen preview's taller canvas dimensions from spilling into
+additional printed pages.
+
 ## Browser Viewer
 
 The generated page is a static JavaScript application.
@@ -425,10 +502,6 @@ browser-facing output aligned with `DATAFORMAT.md`.
 - Importing the package has side effects. The normal package import path can
   register the KiCad plugin and import `pcbnew`, which makes local testing and
   reuse outside KiCad harder.
-- The repository-level `__init__.py` assumes `plugin` is exported by the inner
-  package. When `INTERACTIVE_HTML_BOM_CLI_MODE` suppresses plugin registration,
-  that import can fail before tests or tooling reach the modules they intended
-  to inspect.
 - KiCad parsing is monolithic. `ecad/kicad.py` mixes plugin wiring, board
   loading, API compatibility, geometry parsing, field parsing, and data
   assembly in one large file.

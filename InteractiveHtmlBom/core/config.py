@@ -4,6 +4,7 @@ import argparse
 import os
 import re
 
+from . import print_config
 from ..compat import get_wx
 
 
@@ -28,6 +29,8 @@ class Config:
     # Helper constants
     bom_view_choices = ['bom-only', 'left-right', 'top-bottom']
     layer_view_choices = ['F', 'FB', 'B']
+    print_bom_mode_choices = print_config.BOM_MODE_CHOICES
+    print_layer_view_choices = print_config.LAYER_VIEW_CHOICES
     default_sort_order = [
         'C', 'R', 'L', 'D', 'U', 'Y', 'X', 'F', 'SW', 'A',
         '~',
@@ -60,6 +63,10 @@ class Config:
     layer_view = layer_view_choices[1]
     compression = True
     open_browser = True
+    generate_print = print_config.DEFAULT_GENERATE_PRINT
+    print_bom_mode = print_config.DEFAULT_BOM_MODE
+    print_layer_view = print_config.DEFAULT_LAYER_VIEW
+    print_name_format = print_config.DEFAULT_NAME_FORMAT
 
     # General section
     bom_dest_dir = 'bom'  # This is relative to pcb file directory
@@ -146,6 +153,7 @@ class Config:
             'blacklist_empty_val', self.blacklist_empty_val)
         self.include_tracks = f.ReadBool('include_tracks', self.include_tracks)
         self.include_nets = f.ReadBool('include_nets', self.include_nets)
+        print_config.load_from_ini(self, f)
 
         f.SetPath('/fields')
         self.show_fields = self._split(f.Read(
@@ -169,6 +177,7 @@ class Config:
             self.highlight_pin1 = 'none'
         if self.highlight_pin1 == '1':
             self.highlight_pin1 = 'all'
+        print_config.normalize(self)
 
     def save(self, locally):
         file = self.local_config_file if locally else self.global_config_file
@@ -206,6 +215,7 @@ class Config:
         f.WriteBool('blacklist_empty_val', self.blacklist_empty_val)
         f.WriteBool('include_tracks', self.include_tracks)
         f.WriteBool('include_nets', self.include_nets)
+        print_config.save(self, f)
 
         f.SetPath('/fields')
         f.Write('show_fields', self._join(self.show_fields))
@@ -250,6 +260,7 @@ class Config:
             dlg.general.blacklistEmptyValCheckbox.IsChecked()
         self.include_tracks = dlg.general.includeTracksCheckbox.IsChecked()
         self.include_nets = dlg.general.includeNetsCheckbox.IsChecked()
+        print_config.set_from_dialog(self, dlg)
 
         # Fields
         self.extra_data_file = dlg.fields.extraDataFilePicker.Path
@@ -304,6 +315,7 @@ class Config:
         dlg.general.blacklistEmptyValCheckbox.Value = self.blacklist_empty_val
         dlg.general.includeTracksCheckbox.Value = self.include_tracks
         dlg.general.includeNetsCheckbox.Value = self.include_nets
+        print_config.transfer_to_dialog(self, dlg)
 
         # Fields
         dlg.fields.extraDataFilePicker.SetInitialDirectory(
@@ -390,6 +402,7 @@ class Config:
                             action='store_true')
         parser.add_argument('--no-browser', help='Do not launch browser.',
                             action='store_true')
+        print_config.add_options(parser, cls)
 
         # General
         parser.add_argument('--dest-dir', default=cls.bom_dest_dir,
@@ -472,6 +485,7 @@ class Config:
         self.layer_view = args.layer_view
         self.compression = not args.no_compression
         self.open_browser = not args.no_browser
+        print_config.set_from_args(self, args)
 
         # General
         self.bom_dest_dir = args.dest_dir

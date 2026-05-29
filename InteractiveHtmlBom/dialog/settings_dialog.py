@@ -5,6 +5,7 @@ import wx
 import wx.grid
 
 from . import dialog_base
+from .print_settings import add_print_settings
 
 if hasattr(wx, "GetLibraryVersionInfo"):
     WX_VERSION = wx.GetLibraryVersionInfo()  # type: wx.VersionInfo
@@ -135,6 +136,8 @@ class GeneralSettingsPanel(dialog_base.GeneralSettingsPanelBase):
         self.m_btnNameHint.SetBitmap(bmp_question)
         self.m_btnBlacklistAdd.SetBitmap(bmp_plus)
         self.m_btnBlacklistRemove.SetBitmap(bmp_minus)
+
+        add_print_settings(self, wx)
 
         self.Layout()
 

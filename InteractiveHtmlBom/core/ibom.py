@@ -333,6 +333,9 @@ def main(parser, config, logger):
 
     # build BOM
     bom_file = generate_file(pcb_file_dir, pcb_file_name, pcbdata, config)
+    if config.generate_print:
+        from .print_output import generate_print_file
+        generate_print_file(pcb_file_dir, pcb_file_name, pcbdata, config, log)
 
     if config.open_browser:
         logger.info("Opening file in browser")
