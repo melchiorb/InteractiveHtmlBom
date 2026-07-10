@@ -1,3 +1,3 @@
-from . import InteractiveHtmlBom as _interactive_html_bom
+from . import PrintBOM as _print_bom_pkg
 
-plugin = getattr(_interactive_html_bom, "plugin", None)
+plugin = getattr(_print_bom_pkg, "plugin", None)

@@ -3,13 +3,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "InteractiveHtmlBom"
+name = "PrintBOM"
 dynamic = ["version"]
-description = 'Generate Interactive Html BOM for your electronics projects'
+description = 'Generate printable assembly BOM sheets for electronics projects'
 readme = "README.md"
 requires-python = ">=3.8"
 license = "MIT"
-keywords = ["ibom", "KiCad", "Eagle", "EasyEDA"]
+keywords = ["bom", "print", "assembly", "KiCad", "Eagle", "EasyEDA"]
 authors = [{ name = "qu1ck", email = "anlutsenko@gmail.com" }]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -25,15 +25,15 @@ dependencies = [
 ]
 
 [project.scripts]
-generate_interactive_bom = "InteractiveHtmlBom.generate_interactive_bom:main"
+generate_print_bom = "PrintBOM.generate_print_bom:main"
 
 [project.urls]
-Documentation = "https://github.com/openscopeproject/InteractiveHtmlBom/wiki"
-Issues = "https://github.com/openscopeproject/InteractiveHtmlBom/issues"
-Source = "https://github.com/openscopeproject/InteractiveHtmlBom"
+Documentation = "https://github.com/openscopeproject/PrintBOM/wiki"
+Issues = "https://github.com/openscopeproject/PrintBOM/issues"
+Source = "https://github.com/openscopeproject/PrintBOM"
 
 [tool.hatch.version]
-path = "InteractiveHtmlBom/version.py"
+path = "PrintBOM/version.py"
 pattern = "LAST_TAG = 'v(?P<version>[^']+)'"
 
 [tool.hatch.envs.default]
@@ -55,19 +55,19 @@ python = ["3.8", "3.9", "3.10", "3.11", "3.12"]
 [tool.hatch.envs.types]
 dependencies = ["mypy>=1.0.0"]
 [tool.hatch.envs.types.scripts]
-check = "mypy --install-types --non-interactive {args:InteractiveHtmlBom}"
+check = "mypy --install-types --non-interactive {args:PrintBOM}"
 
 [tool.coverage.run]
-source_pkgs = ["InteractiveHtmlBom", "tests"]
+source_pkgs = ["PrintBOM", "tests"]
 branch = true
 parallel = true
-omit = ["src/InteractiveHtmlBom/__about__.py"]
+omit = ["src/PrintBOM/__about__.py"]
 
 [tool.coverage.paths]
-InteractiveHtmlBom = [
-  "InteractiveHtmlBom",
+PrintBOM = [
+  "PrintBOM",
 ]
-tests = ["tests", "*/InteractiveHtmlBom/tests"]
+tests = ["tests", "*/PrintBOM/tests"]
 
 [tool.coverage.report]
 exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]

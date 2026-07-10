@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrintBOM</title>
+  <style type="text/css">
+///PRINTCSS///
+  </style>
+  <style id="print-page-size-style" type="text/css"></style>
+  <script type="text/javascript">
+///////////////////////////////////////////////
+///LZ-STRING///
+///////////////////////////////////////////////
+
+///////////////////////////////////////////////
+///CONFIG///
+///////////////////////////////////////////////
+
+///////////////////////////////////////////////
+///PCBDATA///
+///////////////////////////////////////////////
+
+///////////////////////////////////////////////
+///RENDERJS///
+///////////////////////////////////////////////
+
+///////////////////////////////////////////////
+///PRINTSORTJS///
+///////////////////////////////////////////////
+
+///////////////////////////////////////////////
+///PRINTJS///
+///////////////////////////////////////////////
+  </script>
+</head>
+
+<body>
+  <div id="topmostdiv" class="topmostdiv">
+    <section id="print-controls" class="print-controls">
+      <label>
+        PCB side
+        <select id="side-control">
+          <option value="auto">Component side</option>
+          <option value="F">Front</option>
+          <option value="B">Back</option>
+          <option value="FB">Both</option>
+        </select>
+      </label>
+      <label>
+        Page
+        <select id="orientation-control">
+          <option value="auto">Auto</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+      <label>
+        Print color
+        <select id="color-control">
+          <option value="bw">Black and white</option>
+          <option value="color">Color</option>
+        </select>
+      </label>
+    </section>
+    <header class="document-header">
+      <div>
+        <h1 id="document-title">PrintBOM</h1>
+        <div id="document-meta" class="document-meta"></div>
+      </div>
+      <div id="document-count" class="document-count"></div>
+    </header>
+    <main id="pages"></main>
+  </div>
+</body>
+
+</html>

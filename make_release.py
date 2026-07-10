@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Create a release zip for InteractiveHtmlBom per user's steps.
+"""Create a release zip for PrintBOM per user's steps.
 
 Steps implemented:
 1. Determine current git tag; require repo clean and HEAD tagged.
-2. Verify LAST_TAG in InteractiveHtmlBom/version.py matches git tag.
+2. Verify LAST_TAG in PrintBOM/version.py matches git tag.
 3. Create releases/<tag> folder.
 4. Create a tmp dir.
 5. Copy `resources` folder into tmp dir.
-6. Copy `InteractiveHtmlBom` into tmp/plugins,
+6. Copy `PrintBOM` into tmp/plugins,
    excluding __pycache__ and .ini files.
 7. Set `versions[0].version` in `releases/metadata.json` to tag
    without leading 'v'.
 8. Copy resulting metadata.json into tmp dir.
-9. Zip tmp dir contents to `InteractiveHtmlBom_{version}_pcm.zip`
+9. Zip tmp dir contents to `PrintBOM_{version}_pcm.zip`
    inside releases/<tag>.
-10.Zip plugin code into InteractiveHtmlBom.zip suitable for manual install.
+10.Zip plugin code into PrintBOM.zip suitable for manual install.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def update_metadata_version(metadata_path: Path, version: str) -> None:
         data, indent=4, ensure_ascii=False), encoding="utf8")
 
 
-def copy_interactive_html_bom(src: Path, dst: Path) -> None:
+def copy_print_bom_pkg(src: Path, dst: Path) -> None:
     # copytree with ignore patterns for __pycache__ directories and .ini files
     def _ignore(dir, names):
         ignored = set()
@@ -82,8 +82,8 @@ def main() -> None:
     tag = get_head_tag()
     print(f"Found tag: {tag}")
 
-    # 2. Verify LAST_TAG in InteractiveHtmlBom/version.py
-    version_file = root / "InteractiveHtmlBom" / "version.py"
+    # 2. Verify LAST_TAG in PrintBOM/version.py
+    version_file = root / "PrintBOM" / "version.py"
     if not version_file.exists():
         raise SystemExit(f"ERROR: {version_file} not found")
     last_tag = read_last_tag_from_version_file(version_file)
@@ -112,11 +112,11 @@ def main() -> None:
         shutil.copytree(resources_src, tmp_path / "resources")
         print("Copied resources into tmp dir.")
 
-        # 6. Copy InteractiveHtmlBom into tmp/plugins excluding patterns
+        # 6. Copy PrintBOM into tmp/plugins excluding patterns
         plugins_dir = tmp_path / "plugins"
-        copy_interactive_html_bom(
-            root / "InteractiveHtmlBom", plugins_dir)
-        print("Copied InteractiveHtmlBom into tmp/plugins (excluded __pycache__ and .ini files)")
+        copy_print_bom_pkg(
+            root / "PrintBOM", plugins_dir)
+        print("Copied PrintBOM into tmp/plugins (excluded __pycache__ and .ini files)")
 
         # 7. Set versions[0].version inside releases/metadata.json to package version without leading 'v'
         metadata_path = releases_dir / "metadata.json"
@@ -131,17 +131,17 @@ def main() -> None:
         shutil.copy2(metadata_path, tmp_path / "metadata.json")
         print("Copied metadata.json into tmp dir.")
 
-        # 9. Zip tmp dir contents into InteractiveHtmlBom-{version}-pcm.zip into the version folder
-        zip_name = f"InteractiveHtmlBom_{tag}_pcm"
+        # 9. Zip tmp dir contents into PrintBOM-{version}-pcm.zip into the version folder
+        zip_name = f"PrintBOM_{tag}_pcm"
         archive_path = shutil.make_archive(
             str(version_dir / zip_name), 'zip', root_dir=tmp_path)
         print(f"Created archive: {archive_path}")
 
         # 10. Create "normal" zip of just plugin code
-        shutil.move(plugins_dir, tmp_path / "InteractiveHtmlBom")
-        zip_name = f"InteractiveHtmlBom"
+        shutil.move(plugins_dir, tmp_path / "PrintBOM")
+        zip_name = f"PrintBOM"
         archive_path = shutil.make_archive(
-            str(version_dir / zip_name), 'zip', root_dir=tmp_path, base_dir="InteractiveHtmlBom")
+            str(version_dir / zip_name), 'zip', root_dir=tmp_path, base_dir="PrintBOM")
         print(f"Created archive: {archive_path}")
 
     print("Release package created successfully.")
